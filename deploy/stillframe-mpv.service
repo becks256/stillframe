@@ -1,0 +1,46 @@
+[Unit]
+ConditionPathExists=!/var/lib/stillframe-reset/in-progress
+Description=Stillframe DRM display player
+After=local-fs.target
+StartLimitIntervalSec=0
+
+[Service]
+Type=simple
+User=stillframe-mpv
+Group=stillframe-ipc
+SupplementaryGroups=video render stillframe-media
+RuntimeDirectory=stillframe-mpv
+RuntimeDirectoryMode=0750
+Environment=XDG_CACHE_HOME=/run/stillframe-mpv
+Environment=MESA_SHADER_CACHE_MAX_SIZE=16M
+UMask=0007
+MemoryHigh=360M
+MemoryMax=480M
+TasksMax=96
+LimitCORE=0
+# Keep one frame in flight and avoid large intermediate GPU render targets.
+ExecStart=/usr/bin/mpv --no-config --idle=yes --input-terminal=no --msg-level=all=warn \
+  --vo=gpu --gpu-context=drm --hwdec=auto --drm-mode=preferred --fullscreen \
+  --gpu-dumb-mode=yes --swapchain-depth=1 --image-display-duration=inf \
+  --no-audio --no-osc --osd-level=0 \
+  --no-ytdl --no-load-scripts --no-access-references --sub-auto=no --audio-file-auto=no \
+  --demuxer-max-bytes=24MiB --demuxer-max-back-bytes=4MiB --vd-lavc-threads=2 \
+  --input-ipc-server=/run/stillframe-mpv/player.sock
+# MPV can explicitly create the socket with mode 0600. Only the IPC group needs access.
+ExecStartPost=/usr/bin/timeout 15 /bin/sh -c 'until test -S /run/stillframe-mpv/player.sock; do sleep 0.1; done; chmod 0660 /run/stillframe-mpv/player.sock'
+Restart=always
+RestartSec=3
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+PrivateNetwork=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+CapabilityBoundingSet=
+RestrictAddressFamilies=AF_UNIX AF_NETLINK
+
+[Install]
+WantedBy=multi-user.target
