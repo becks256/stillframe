@@ -1,0 +1,31 @@
+[Unit]
+Description=Verify and restore the protected Stillframe gift
+Requires=NetworkManager.service
+After=NetworkManager.service local-fs.target
+StartLimitIntervalSec=0
+
+[Service]
+Type=oneshot
+EnvironmentFile=/etc/stillframe-device
+ExecStart=/usr/bin/python3 -EsB /usr/local/lib/stillframe/factory.py restore
+TimeoutStartSec=infinity
+Restart=on-failure
+RestartSec=60s
+UMask=0077
+MemoryMax=128M
+TasksMax=24
+LimitCORE=0
+ProtectSystem=strict
+ReadOnlyPaths=-/opt/picture-frame
+ReadWritePaths=/opt/stillframe /var/lib/stillframe /var/lib/stillframe-reset
+ReadWritePaths=/etc/NetworkManager/system-connections /run/stillframe-request /run/stillframe-restore
+ProtectHome=true
+PrivateTmp=true
+PrivateDevices=true
+NoNewPrivileges=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+ProtectKernelTunables=true
+RestrictSUIDSGID=true
+CapabilityBoundingSet=CAP_CHOWN CAP_DAC_OVERRIDE CAP_FOWNER CAP_FSETID
+RestrictAddressFamilies=AF_UNIX AF_NETLINK

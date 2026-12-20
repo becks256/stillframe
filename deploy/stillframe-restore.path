@@ -1,0 +1,10 @@
+[Unit]
+Description=Watch for confirmed Stillframe factory resets and resume interrupted restores
+
+[Path]
+PathExists=/run/stillframe-request/restore
+PathExists=/var/lib/stillframe-reset/in-progress
+Unit=stillframe-restore.service
+
+[Install]
+WantedBy=multi-user.target
