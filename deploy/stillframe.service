@@ -1,0 +1,46 @@
+[Unit]
+ConditionPathExists=!/var/lib/stillframe-reset/in-progress
+Description=Stillframe local picture frame manager
+After=network.target stillframe-mpv.service
+After=stillframe-network.socket stillframe-portal.service
+StartLimitIntervalSec=0
+
+[Service]
+Type=simple
+User=stillframe
+Group=stillframe-media
+SupplementaryGroups=stillframe stillframe-ipc
+RuntimeDirectory=stillframe-screen
+RuntimeDirectoryMode=0750
+WorkingDirectory=/opt/stillframe/current
+Environment=NODE_ENV=production
+EnvironmentFile=/etc/stillframe.env
+EnvironmentFile=-/etc/stillframe-device
+MemoryHigh=300M
+MemoryMax=420M
+TasksMax=64
+LimitCORE=0
+Environment=RAYON_NUM_THREADS=1
+ExecStart=/usr/bin/node --max-old-space-size=144 dist/server/index.js
+Restart=always
+RestartSec=5
+TimeoutStopSec=20
+UMask=0027
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+ReadWritePaths=/var/lib/stillframe
+ReadWritePaths=/run/stillframe-request
+InaccessiblePaths=-/opt/picture-frame/factory -/var/lib/stillframe-reset
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+CapabilityBoundingSet=
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6 AF_NETLINK
+IPAddressDeny=any
+IPAddressAllow=localhost 10.0.0.0/8 172.16.0.0/12 192.168.0.0/16 fc00::/7
+
+[Install]
+WantedBy=multi-user.target
