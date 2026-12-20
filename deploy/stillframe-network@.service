@@ -1,0 +1,30 @@
+[Unit]
+Description=Stillframe NetworkManager request
+Requires=NetworkManager.service
+After=NetworkManager.service
+
+[Service]
+Type=exec
+ExecStart=/usr/bin/python3 -EsB /usr/local/lib/stillframe/frame_wifi.py
+EnvironmentFile=/etc/stillframe-device
+StandardInput=socket
+StandardOutput=socket
+StandardError=null
+UMask=0077
+RuntimeMaxSec=100
+MemoryMax=112M
+TasksMax=24
+LimitCORE=0
+NoNewPrivileges=true
+ProtectSystem=strict
+ReadWritePaths=/etc/NetworkManager/system-connections
+InaccessiblePaths=/var/lib/stillframe
+ProtectHome=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+CapabilityBoundingSet=
+RestrictAddressFamilies=AF_UNIX AF_NETLINK

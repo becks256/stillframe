@@ -1,0 +1,13 @@
+[Unit]
+Description=Private Stillframe provisioning requests
+
+[Socket]
+ListenStream=/run/stillframe-network.sock
+SocketUser=stillframe
+SocketMode=0600
+Accept=yes
+MaxConnections=1
+RemoveOnStop=true
+
+[Install]
+WantedBy=sockets.target
