@@ -1,0 +1,20 @@
+[Unit]
+Description=Stillframe restoration progress on HDMI
+After=stillframe-mpv.service
+
+[Service]
+User=stillframe-mpv
+Group=stillframe-ipc
+SupplementaryGroups=video render
+ExecStart=/usr/bin/mpv --no-config --no-terminal --vo=gpu --gpu-context=drm --drm-mode=preferred \
+  --gpu-dumb-mode=yes --swapchain-depth=1 --image-display-duration=inf \
+  --no-audio --no-osc --osd-level=0 --no-load-scripts \
+  --no-ytdl --no-access-references --sub-auto=no /run/stillframe-restore/progress.png
+NoNewPrivileges=true
+PrivateNetwork=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+CapabilityBoundingSet=
+RestrictAddressFamilies=AF_UNIX AF_NETLINK
+MemoryMax=256M
