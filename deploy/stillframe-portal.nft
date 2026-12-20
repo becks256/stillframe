@@ -1,0 +1,19 @@
+# Limit captive HTTP and DHCP/DNS to the frame's setup subnet.
+table ip stillframe
+flush table ip stillframe
+table ip stillframe {
+  chain redirect_setup {
+    type nat hook prerouting priority dstnat; policy accept;
+    iifname "wlan0" ip saddr 10.42.0.0/24 ip daddr 10.42.0.1 tcp dport 80 redirect to :8080
+  }
+  chain setup_input {
+    type filter hook input priority -10; policy accept;
+    iifname "wlan0" ip daddr 10.42.0.1 udp dport { 53, 67 } accept
+    iifname "wlan0" ip daddr 10.42.0.1 tcp dport { 53, 8080 } accept
+    iifname "wlan0" ip daddr 10.42.0.1 drop
+  }
+  chain setup_forward {
+    type filter hook forward priority -10; policy accept;
+    iifname "wlan0" ip saddr 10.42.0.0/24 drop
+  }
+}

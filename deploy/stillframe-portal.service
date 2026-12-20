@@ -1,0 +1,17 @@
+[Unit]
+Description=Stillframe hotspot HTTP redirect and isolation
+After=NetworkManager.service nftables.service
+Before=stillframe.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=true
+ExecStart=/usr/sbin/nft -f /etc/stillframe-portal.nft
+ExecStop=/usr/sbin/nft delete table ip stillframe
+CapabilityBoundingSet=CAP_NET_ADMIN
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+
+[Install]
+WantedBy=multi-user.target
